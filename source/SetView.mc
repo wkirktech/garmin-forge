@@ -138,7 +138,7 @@ class SetView extends WatchUi.View {
         Ui.dots(dc, 145, Moves.SETS, b.setNo() - 1, null);
 
         if (state == St.REST) {
-            Ui.center(dc, 55, Graphics.FONT_XTINY, "REST  ·  NEXT " + top, Ui.ORANGE);
+            Ui.center(dc, 55, Graphics.FONT_XTINY, "REST  ·  NEXT SET " + b.setNo() + (hand.length() > 0 ? " " + hand : ""), Ui.ORANGE);
             Ui.center(dc, 205, Graphics.FONT_NUMBER_HOT, Buzz.clock(left), Ui.ORANGE);
             Ui.center(dc, 270, Graphics.FONT_SMALL, b.reps + " " + Moves.unit(i) + weightText(), Ui.WHITE);
             Ui.center(dc, 328, Graphics.FONT_XTINY, "START  skip rest", Ui.GREY);
