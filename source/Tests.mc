@@ -18,9 +18,9 @@ function movesAreWellFormed(logger as Logger) as Boolean {
 
 (:test)
 function heavyAddsWeightOnlyWhenAllHit(logger as Logger) as Boolean {
-    var hit = Moves.next(0, 5, 45, true, 5);       // slant squat 3x5 @ 45, all hit
-    var miss = Moves.next(0, 5, 45, false, 3);
-    return hit[0] == 5 && hit[1] == 50 && miss[0] == 5 && miss[1] == 45;
+    var hit = Moves.next(0, 5, 90, true, 5);       // slant squat 3x5 @ 90, all hit
+    var miss = Moves.next(0, 5, 90, false, 3);
+    return hit[0] == 5 && hit[1] == 95 && miss[0] == 5 && miss[1] == 90;
 }
 
 (:test)

@@ -24,7 +24,7 @@ module Moves {
     // [name, section, pattern, start reps (seconds for HOLD), start lb (0 = bodyweight), gym only, cue]
     // The index is the exercise number in the FIT file (set_kind 20): only ever add to the end.
     const ALL = [
-        ["Slant-Board Squat", 0, HEAVY, 5, 45, false, "Heels up, knees over toes"],      // 0
+        ["Slant-Board Squat", 0, HEAVY, 5, 90, false, "Heels up, knees over toes"],      // 0
         ["Hip Thrust", 0, HEAVY, 5, 135, true, "Bar on hips, chin tucked"],               // 1
         ["SL Deadlift", 0, HEAVY, 5, 25, false, "Each leg = 1 set, flat back"],           // 2
         ["Leg Extension", 0, HEAVY, 8, 70, true, "Pause at the top"],                     // 3
