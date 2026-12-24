@@ -1,4 +1,4 @@
-"""Build the Bonus app and copy it to the watch (if plugged in).
+"""Build Forge (was Bonus; the PRG keeps the name Bonus.prg so the watch replaces it, no duplicate) and copy it to the watch.
 
 python tools/build_install.py [--no-copy]
 """

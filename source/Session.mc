@@ -15,7 +15,7 @@ class Session {
     // set_kind values in the FIT file (same field names as Iron Coach, so the nightly reads both):
     const KIND_SET = 20;     // exercise = Moves index, set_weight = lb, set_reps = reps, hold_s for holds
     const KIND_TEST = 21;    // grip test squeeze: exercise 0 right / 1 left, set_weight = lb, set_reps = try
-    const MODE = 20;         // session_mode for the Bonus app
+    const MODE = 20;         // session_mode for Forge (was "Bonus" until 12-23)
 
     private var _s as ActivityRecording.Session? = null;
     private var _fWeight as FitContributor.Field? = null;
@@ -165,7 +165,7 @@ class Session {
         if (_s != null) { return; }
         Sensor.setEnabledSensors([Sensor.SENSOR_HEARTRATE] as Array<Sensor.SensorType>);
         var s = ActivityRecording.createSession({
-            :name => "Bonus",
+            :name => "Forge",
             :sport => Activity.SPORT_TRAINING,
             :subSport => Activity.SUB_SPORT_STRENGTH_TRAINING
         });

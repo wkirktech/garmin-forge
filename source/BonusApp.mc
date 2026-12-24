@@ -35,7 +35,7 @@ const ID_DISCARD = 102;
 class MainMenu extends WatchUi.Menu2 {
 
     function initialize() {
-        Menu2.initialize({ :title => "Bonus" });
+        Menu2.initialize({ :title => "Forge" });
         for (var s = 0; s < Moves.SECTIONS.size(); s++) {
             addItem(new WatchUi.MenuItem(Moves.SECTIONS[s] as String, "", s, null));
         }
