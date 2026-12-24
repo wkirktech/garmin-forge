@@ -1,0 +1,128 @@
+import Toybox.Lang;
+
+// The moves and the pure math (no storage, no UI) so the tests can check it.
+module Moves {
+
+    const SECTIONS = ["Lower body", "Upper body", "Abs / core", "Grip"];
+    const GRIP = 3;
+
+    // Patterns (user 12-23: a fixed recipe per move, no setup):
+    const HEAVY = 0;   // sets x reps @ lb. Every rep of every set -> +5 lb next time.
+    const REPS = 1;    // sets x reps, bodyweight. Every set hit -> fewest reps done + 1.
+    const HAND = 2;    // per hand, right then left. Every set hit -> +1 rep (up to HAND_CAP).
+    const ROLL = 3;    // wrist roller: rolls (all the way up and down) @ lb. All hit -> +5 lb.
+    const HOLD = 4;    // hold for seconds (timer). Every hold full -> +5 s.
+    const TEST = 5;    // weekly grip test (its own screen)
+
+    const SETS = 3;
+    const STEP_LB = 5;
+    const HAND_CAP = 8;      // CoC 1.5 at 3x8 per hand = ready for the No. 2
+    const HOLD_STEP = 5;
+    const TEST_DAYS = 7;     // grip test due again after a week
+    const TEST_TRIES = 3;    // squeezes per hand, best counts
+
+    // [name, section, pattern, start reps (seconds for HOLD), start lb (0 = bodyweight), gym only, cue]
+    // The index is the exercise number in the FIT file (set_kind 20): only ever add to the end.
+    const ALL = [
+        ["Slant-Board Squat", 0, HEAVY, 5, 45, false, "Heels up, knees over toes"],      // 0
+        ["Hip Thrust", 0, HEAVY, 5, 135, true, "Bar on hips, chin tucked"],               // 1
+        ["SL Deadlift", 0, HEAVY, 5, 25, false, "Each leg = 1 set, flat back"],           // 2
+        ["Leg Extension", 0, HEAVY, 8, 70, true, "Pause at the top"],                     // 3
+        ["Leg Curl", 0, HEAVY, 8, 70, true, "Slow on the way back"],                      // 4
+        ["Hip Abductor", 0, HEAVY, 10, 90, true, "Knees in, push out"],                   // 5
+        ["Hip Adductor", 0, HEAVY, 10, 90, true, "Legs out, pull in"],                    // 6
+        ["Pistol Squat", 0, REPS, 5, 0, false, "Reps each leg, heel down"],               // 7
+        ["BOSU Pistol Squat", 0, REPS, 5, 0, false, "Reps each leg, knee over toes"],     // 8
+        ["Side Leg Raise", 0, REPS, 8, 0, false, "Reps each side"],                       // 9
+        ["Pull-ups", 1, REPS, 5, 0, false, "Dead hang to chin over"],                     // 10
+        ["Weighted Pull-ups", 1, HEAVY, 5, 25, false, "Added lb on the belt"],            // 11
+        ["Dips", 1, REPS, 8, 0, false, "Full lockout"],                                   // 12
+        ["Rope Dips", 1, REPS, 5, 0, false, "Start low, build up"],                       // 13
+        ["Ab Slider", 2, REPS, 8, 0, false, "Ribs down, no sag"],                         // 14
+        ["Back Extension", 2, REPS, 10, 0, false, "Squeeze glutes at the top"],           // 15
+        ["Weighted Back Ext", 2, HEAVY, 8, 25, false, "Plate at the chest"],              // 16
+        ["Grip Test", 3, TEST, 0, 0, false, "3 squeezes each hand, best counts"],         // 17
+        ["CoC Gripper 1.5", 3, HAND, 5, 0, false, "Full close, right then left"],         // 18
+        ["Wrist Roller", 3, ROLL, 1, 10, false, "Arms out, all the way up and down"],     // 19
+        ["Rope Pull-ups", 3, REPS, 1, 0, false, "Jute ropes, dead hang start"],           // 20
+        ["Rope Hang", 3, HOLD, 20, 0, false, "Hang on the ropes, START to begin"]         // 21
+    ];
+
+    function name(i as Number) as String { return (ALL[i] as Array)[0] as String; }
+    function section(i as Number) as Number { return (ALL[i] as Array)[1] as Number; }
+    function pattern(i as Number) as Number { return (ALL[i] as Array)[2] as Number; }
+    function startReps(i as Number) as Number { return (ALL[i] as Array)[3] as Number; }
+    function startLb(i as Number) as Number { return (ALL[i] as Array)[4] as Number; }
+    function gym(i as Number) as Boolean { return (ALL[i] as Array)[5] as Boolean; }
+    function cue(i as Number) as String { return (ALL[i] as Array)[6] as String; }
+
+    function weighted(i as Number) as Boolean {
+        var p = pattern(i);
+        return p == HEAVY || p == ROLL;
+    }
+
+    // Log entries per move: per-hand moves log right and left separately.
+    function entries(i as Number) as Number {
+        return pattern(i) == HAND ? SETS * 2 : SETS;
+    }
+
+    // Rest after entry n (0-based). None between right and left hand, longer for heavy sets.
+    function restAfter(i as Number, n as Number) as Number {
+        var p = pattern(i);
+        if (p == HAND && n % 2 == 0) { return 0; }
+        return p == HEAVY ? 90 : 60;
+    }
+
+    // Unit word under the big number.
+    function unit(i as Number) as String {
+        var p = pattern(i);
+        if (p == ROLL) { return "rolls"; }
+        if (p == HOLD) { return "sec"; }
+        return "reps";
+    }
+
+    // Next time's [reps, lb] once all sets are logged. allHit = every entry reached the target;
+    // fewest = the fewest reps (seconds) logged in any entry.
+    function next(i as Number, target as Number, lb as Number, allHit as Boolean, fewest as Number) as Array<Number> {
+        if (!allHit) { return [target, lb]; }
+        var p = pattern(i);
+        if (p == HEAVY || p == ROLL) { return [target, lb + STEP_LB]; }
+        if (p == HOLD) { return [target + HOLD_STEP, lb]; }
+        if (p == HAND) { return [fewest + 1 > HAND_CAP ? HAND_CAP : fewest + 1, lb]; }
+        return [fewest + 1, lb];
+    }
+
+    // Moves of a section, the last one used first, then list order.
+    function order(sec as Number, last as Number) as Array<Number> {
+        var out = [] as Array<Number>;
+        var ok = last >= 0 && last < ALL.size() && section(last) == sec && pattern(last) != TEST;
+        // the grip test always stays on top of the grip list
+        for (var i = 0; i < ALL.size(); i++) {
+            if (section(i) == sec && pattern(i) == TEST) { out.add(i); }
+        }
+        if (ok) { out.add(last); }
+        for (var i = 0; i < ALL.size(); i++) {
+            if (section(i) != sec || pattern(i) == TEST || (ok && i == last)) { continue; }
+            out.add(i);
+        }
+        return out;
+    }
+
+    // Best of a hand's tries.
+    function best(tries as Array<Number>) as Number {
+        var b = 0;
+        for (var i = 0; i < tries.size(); i++) { if (tries[i] > b) { b = tries[i]; } }
+        return b;
+    }
+
+    // "112 (+3)" against last week's best (no change shown the first time).
+    function trend(now as Number, before as Number) as String {
+        if (before <= 0) { return now.toString(); }
+        var d = now - before;
+        return now + " (" + (d >= 0 ? "+" : "") + d + ")";
+    }
+
+    function testDue(lastDay as Number, today as Number) as Boolean {
+        return lastDay <= 0 || today - lastDay >= TEST_DAYS;
+    }
+}
