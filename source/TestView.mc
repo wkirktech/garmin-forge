@@ -48,7 +48,7 @@ class TestView extends WatchUi.View {
         Ui.center(dc, 100, Graphics.FONT_SMALL, "Grip Test", Ui.WHITE);
         if (finished()) {
             // gPR / gPL hold the test before this one
-            Ui.center(dc, 55, Graphics.FONT_XTINY, "BEST OF " + Moves.TEST_TRIES, Ui.GREEN);
+            Ui.center(dc, 55, Graphics.FONT_XTINY, "HIGH SCORE", Ui.GREEN);
             Ui.center(dc, 175, Graphics.FONT_MEDIUM, "R  " + Moves.trend(Moves.best(right), Session.count("gPR")), Ui.WHITE);
             Ui.center(dc, 230, Graphics.FONT_MEDIUM, "L  " + Moves.trend(Moves.best(left), Session.count("gPL")), Ui.WHITE);
             Ui.center(dc, 280, Graphics.FONT_XTINY, "lb  ·  next test in " + Moves.TEST_DAYS + " days", Ui.GREY);
@@ -56,11 +56,11 @@ class TestView extends WatchUi.View {
             return;
         }
         var hand = handIdx() == 0 ? "RIGHT" : "LEFT";
-        Ui.center(dc, 55, Graphics.FONT_XTINY, hand + "  ·  TRY " + (tryIdx / 2 + 1) + " OF " + Moves.TEST_TRIES, Ui.ORANGE);
+        Ui.center(dc, 55, Graphics.FONT_XTINY, hand + " HAND  ·  BEST", Ui.ORANGE);
         Ui.dots(dc, 145, Moves.TEST_TRIES * 2, tryIdx, null);
         Ui.center(dc, 205, Graphics.FONT_NUMBER_HOT, value.toString(), Ui.WHITE);
         Ui.center(dc, 270, Graphics.FONT_SMALL, "lb", Ui.WHITE);
-        Ui.center(dc, 300, Graphics.FONT_XTINY, "Squeeze, then set the number", Ui.GREY);
+        Ui.center(dc, 300, Graphics.FONT_XTINY, "Your best squeeze today", Ui.GREY);
         Ui.center(dc, 328, Graphics.FONT_XTINY, "START log · hold UP step " + (bigStep ? "1" : "10"), Ui.GREY);
     }
 }

@@ -19,7 +19,7 @@ module Moves {
     const HAND_CAP = 8;      // CoC 1.5 at 3x8 per hand = ready for the No. 2
     const HOLD_STEP = 5;
     const TEST_DAYS = 7;     // grip test due again after a week
-    const TEST_TRIES = 3;    // squeezes per hand, best counts
+    const TEST_TRIES = 1;    // entries per hand: your high score (user 12-23: squeeze as often as you like, log the best)
 
     // [name, section, pattern, start reps (seconds for HOLD), start lb (0 = bodyweight), gym only, cue]
     // The index is the exercise number in the FIT file (set_kind 20): only ever add to the end.
@@ -41,7 +41,7 @@ module Moves {
         ["Ab Slider", 2, REPS, 8, 0, false, "Ribs down, no sag"],                         // 14
         ["Back Extension", 2, REPS, 10, 0, false, "Squeeze glutes at the top"],           // 15
         ["Weighted Back Ext", 2, HEAVY, 8, 25, false, "Plate at the chest"],              // 16
-        ["Grip Test", 3, TEST, 0, 0, false, "3 squeezes each hand, best counts"],         // 17
+        ["Grip Test", 3, TEST, 0, 0, false, "Your high score, each hand"],         // 17
         ["CoC Gripper 1.5", 3, HAND, 5, 0, false, "Full close, right then left"],         // 18
         ["Wrist Roller", 3, ROLL, 1, 10, false, "Arms out, all the way up and down"],     // 19
         ["Rope Pull-ups", 3, REPS, 1, 0, false, "Jute ropes, dead hang start"],           // 20
