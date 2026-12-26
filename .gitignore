@@ -5,3 +5,5 @@ bin/
 *.pem
 developer_key*
 __pycache__/
+resources-media/
+source-media/

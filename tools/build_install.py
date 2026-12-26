@@ -12,6 +12,7 @@ PRG = os.path.join(ROOT, "bin", "Bonus.prg")
 
 
 def main():
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_media.py")], check=True)
     sdk = sorted(d for d in os.listdir(SDK) if "9.3.0" in d)[-1]
     env = dict(os.environ, PATH=JDK + os.pathsep + os.path.join(SDK, sdk, "bin") + os.pathsep + os.environ["PATH"],
                _JAVA_OPTIONS="-Xmx3g")

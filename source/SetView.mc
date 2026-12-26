@@ -40,6 +40,7 @@ class SetView extends WatchUi.View {
     var left as Number = 0;              // rest / hold seconds left
     private var _held as Number = 0;     // seconds held so far
     private var _timer as Timer.Timer? = null;
+    private var _clip as Clip = new Clip();
 
     function initialize() {
         View.initialize();
@@ -48,6 +49,11 @@ class SetView extends WatchUi.View {
     // The weight menu covers this screen: the timer keeps running underneath.
     function onShow() as Void {
         if ((state == St.REST || state == St.HOLDING) && _timer == null) { startTimer(); }
+        if (Media.frames(session().idx) != null) { _clip.start(); }
+    }
+
+    function onHide() as Void {
+        _clip.stop();
     }
 
     function startTimer() as Void {
@@ -151,12 +157,22 @@ class SetView extends WatchUi.View {
             Ui.center(dc, 328, Graphics.FONT_XTINY, "START  let go early", Ui.GREY);
             return;
         }
+        var hint = Moves.pattern(i) == Moves.HOLD ? "START  begin hold" : "START  log set";
+        hint = Moves.weighted(i) ? "START log · hold UP lb" : hint;
+        var frames = Media.frames(i);
+        if (frames != null) {
+            // Clip on top (the motion to copy), this set's reps and weight under it.
+            Ui.center(dc, 30, Graphics.FONT_XTINY, top, Ui.ORANGE);
+            _clip.draw(dc, frames as Array<ResourceId>, i, 105, 44);
+            Ui.center(dc, 304, Graphics.FONT_SMALL, b.reps + " " + Moves.unit(i) + weightText(), Ui.WHITE);
+            Ui.center(dc, 334, Graphics.FONT_XTINY, hint, Ui.GREY);
+            return;
+        }
         Ui.center(dc, 55, Graphics.FONT_XTINY, top, Ui.ORANGE);
         Ui.center(dc, 205, Graphics.FONT_NUMBER_HOT, b.reps.toString(), Ui.WHITE);
         Ui.center(dc, 270, Graphics.FONT_SMALL, Moves.unit(i) + weightText(), Ui.WHITE);
         Ui.center(dc, 300, Graphics.FONT_XTINY, Moves.cue(i), Ui.GREY);
-        var hint = Moves.pattern(i) == Moves.HOLD ? "START  begin hold" : "START  log set";
-        Ui.center(dc, 328, Graphics.FONT_XTINY, Moves.weighted(i) ? "START log · hold UP lb" : hint, Ui.GREY);
+        Ui.center(dc, 328, Graphics.FONT_XTINY, hint, Ui.GREY);
     }
 
     function weightText() as String {
@@ -215,6 +231,7 @@ class SetDelegate extends WatchUi.BehaviorDelegate {
 
     function onBack() as Boolean {
         _v.stopTimer();
+        _v.onHide();
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
         return true;
     }

@@ -51,7 +51,7 @@ function sectionOrderPutsLastFirstAndTestOnTop(logger as Logger) as Boolean {
     var lower = Moves.order(0, 7);                 // pistol used last
     var grip = Moves.order(3, 19);                 // wrist roller used last
     var upper = Moves.order(1, 7);                 // last move is from another section: ignored
-    return lower[0] == 7 && lower[1] == 0 && lower.size() == 12
+    return lower[0] == 7 && lower[1] == 0 && lower.size() == 13
         && grip[0] == 17 && grip[1] == 19 && grip.size() == 5
         && upper[0] == 10 && upper.size() == 5;
 }

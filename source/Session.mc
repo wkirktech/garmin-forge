@@ -72,7 +72,7 @@ class Session {
         var p = Moves.pattern(i);
         var s = Moves.SETS + "x" + targetReps(i);
         if (p == Moves.HAND) { return s + " each hand"; }
-        if (p == Moves.RAMP) { var w = weight(i); return s + " each leg @ " + w + "-" + Moves.setLb(i, w, Moves.SETS) + " lb"; }
+        if (p == Moves.RAMP) { var w = weight(i); return s + " each side @ " + w + "-" + Moves.setLb(i, w, Moves.SETS) + " lb"; }
         if (p == Moves.HOLD) { return s + " sec"; }
         if (p == Moves.ROLL) { return s + " rolls @ " + weight(i) + " lb"; }
         if (p == Moves.HEAVY) { return s + " @ " + weight(i) + " lb"; }
