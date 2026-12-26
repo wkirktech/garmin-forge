@@ -103,9 +103,16 @@ class Session {
         return idx >= 0 && entry >= Moves.entries(idx);
     }
 
-    function changeWeight(d as Number) as Void {
-        lb = lb + d < Moves.STEP_LB ? Moves.STEP_LB : lb + d;
-        Application.Storage.setValue("w" + idx, lb);
+    // Weight picked from the menu. Mid-move: this set and the rest use it. After DONE: it becomes
+    // next time's weight (undoes an auto +5 lb you're not ready for).
+    function setWeight(w as Number) as Void {
+        if (w < Moves.STEP_LB) { w = Moves.STEP_LB; }
+        Application.Storage.setValue("w" + idx, w);
+        if (finished()) {
+            nextText = "Next time: " + w + " lb";
+        } else {
+            lb = w;
+        }
     }
 
     // Log one entry. Returns the rest in seconds before the next one (-1 = move finished).

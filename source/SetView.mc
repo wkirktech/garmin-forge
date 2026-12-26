@@ -129,7 +129,7 @@ class SetView extends WatchUi.View {
             Ui.center(dc, 190, Graphics.FONT_LARGE, "DONE", Ui.GREEN);
             Ui.check(dc, 195, 245, true);
             Ui.center(dc, 295, Graphics.FONT_XTINY, b.nextText, Ui.WHITE);
-            Ui.center(dc, 328, Graphics.FONT_XTINY, "START  back to the list", Ui.GREY);
+            Ui.center(dc, 328, Graphics.FONT_XTINY, Moves.weighted(i) ? "START list · hold UP lb" : "START  back to the list", Ui.GREY);
             return;
         }
 
@@ -156,7 +156,7 @@ class SetView extends WatchUi.View {
         Ui.center(dc, 270, Graphics.FONT_SMALL, Moves.unit(i) + weightText(), Ui.WHITE);
         Ui.center(dc, 300, Graphics.FONT_XTINY, Moves.cue(i), Ui.GREY);
         var hint = Moves.pattern(i) == Moves.HOLD ? "START  begin hold" : "START  log set";
-        Ui.center(dc, 328, Graphics.FONT_XTINY, hint + (Moves.weighted(i) ? " · hold UP lb" : ""), Ui.GREY);
+        Ui.center(dc, 328, Graphics.FONT_XTINY, Moves.weighted(i) ? "START log · hold UP lb" : hint, Ui.GREY);
     }
 
     function weightText() as String {
@@ -192,15 +192,22 @@ class SetDelegate extends WatchUi.BehaviorDelegate {
         return true;
     }
 
+    // Hold UP: pick the weight from a list (5 lb steps), the current one already selected.
+    // On the DONE screen it sets next time's weight instead.
     function onMenu() as Boolean {
         var b = session();
-        if (!Moves.weighted(b.idx) || _v.state == St.DONE) { return true; }
-        var m = new WatchUi.Menu2({ :title => b.lb + " lb" });
-        var steps = [5, -5, 10, -10, 25, -25];
-        for (var k = 0; k < steps.size(); k++) {
-            var s = steps[k];
-            m.addItem(new WatchUi.MenuItem((s > 0 ? "+" : "") + s + " lb", null, s, null));
+        if (!Moves.weighted(b.idx)) { return true; }
+        var cur = b.weight(b.idx);       // after DONE this is next time's (already bumped) weight
+        var ws = Moves.weightChoices(cur);
+        var focus = 0;
+        var title = _v.state == St.DONE ? "Next time lb" : "Weight lb";
+        var m = new WatchUi.Menu2({ :title => title });
+        for (var k = 0; k < ws.size(); k++) {
+            var w = ws[k];
+            if (w == cur) { focus = k; }
+            m.addItem(new WatchUi.MenuItem(w + " lb", w == cur ? "current" : null, w, null));
         }
+        m.setFocus(focus);
         WatchUi.pushView(m, new WeightDelegate(), WatchUi.SLIDE_UP);
         return true;
     }
@@ -219,7 +226,7 @@ class WeightDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
-        session().changeWeight(item.getId() as Number);
+        session().setWeight(item.getId() as Number);
         WatchUi.popView(WatchUi.SLIDE_DOWN);
     }
 }

@@ -51,9 +51,9 @@ function sectionOrderPutsLastFirstAndTestOnTop(logger as Logger) as Boolean {
     var lower = Moves.order(0, 7);                 // pistol used last
     var grip = Moves.order(3, 19);                 // wrist roller used last
     var upper = Moves.order(1, 7);                 // last move is from another section: ignored
-    return lower[0] == 7 && lower[1] == 0 && lower.size() == 10
+    return lower[0] == 7 && lower[1] == 0 && lower.size() == 11
         && grip[0] == 17 && grip[1] == 19 && grip.size() == 5
-        && upper[0] == 10 && upper.size() == 4;
+        && upper[0] == 10 && upper.size() == 5;
 }
 
 (:test)
@@ -62,4 +62,14 @@ function gripTrendAndDue(logger as Logger) as Boolean {
         && Moves.trend(112, 109).equals("112 (+3)") && Moves.trend(104, 105).equals("104 (-1)")
         && Moves.trend(100, 0).equals("100")
         && Moves.testDue(0, 20800) && Moves.testDue(20790, 20797) && !Moves.testDue(20795, 20797);
+}
+
+(:test)
+function newMovesAndWeightChoices(logger as Logger) as Boolean {
+    var ws = Moves.weightChoices(20);
+    var calf = Moves.next(23, 12, 25, true, 12);
+    return Moves.name(22).equals("Deep Push-ups") && Moves.section(22) == 1
+        && Moves.name(23).equals("Weighted Calf Raise") && Moves.weighted(23) && calf[1] == 30
+        && Moves.name(24).equals("Leg Raises") && Moves.section(24) == 2
+        && ws[0] == 5 && ws[2] == 15 && ws[ws.size() - 1] == 70;
 }

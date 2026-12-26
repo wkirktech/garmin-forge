@@ -45,7 +45,10 @@ module Moves {
         ["CoC Gripper 1.5", 3, HAND, 5, 0, false, "Full close, right then left"],         // 18
         ["Wrist Roller", 3, ROLL, 1, 10, false, "Arms out, all the way up and down"],     // 19
         ["Rope Pull-ups", 3, REPS, 1, 0, false, "Jute ropes, dead hang start"],           // 20
-        ["Rope Hang", 3, HOLD, 20, 0, false, "Hang on the ropes, START to begin"]         // 21
+        ["Rope Hang", 3, HOLD, 20, 0, false, "Hang on the ropes, START to begin"],        // 21
+        ["Deep Push-ups", 1, REPS, 10, 0, false, "Hands up on blocks, chest below hands"], // 22
+        ["Weighted Calf Raise", 0, HEAVY, 12, 25, false, "Full stretch, pause at the top"], // 23
+        ["Leg Raises", 2, REPS, 10, 0, false, "Legs straight, lower slow"]               // 24
     ];
 
     function name(i as Number) as String { return (ALL[i] as Array)[0] as String; }
@@ -55,6 +58,14 @@ module Moves {
     function startLb(i as Number) as Number { return (ALL[i] as Array)[4] as Number; }
     function gym(i as Number) as Boolean { return (ALL[i] as Array)[5] as Boolean; }
     function cue(i as Number) as String { return (ALL[i] as Array)[6] as String; }
+
+    // Weights offered in the weight menu: 5 lb steps from 5 up to 50 past the current weight.
+    function weightChoices(cur as Number) as Array<Number> {
+        var top = cur + 50;
+        var out = [] as Array<Number>;
+        for (var w = STEP_LB; w <= top; w += STEP_LB) { out.add(w); }
+        return out;
+    }
 
     function weighted(i as Number) as Boolean {
         var p = pattern(i);
