@@ -81,3 +81,10 @@ function tibRaiseRampsPerSet(logger as Logger) as Boolean {
         && Moves.entries(25) == 6 && Moves.restAfter(25, 0) == 0 && Moves.restAfter(25, 1) == 60
         && n[0] == 11 && n[1] == 20 && Moves.setLb(0, 90, 3) == 90;
 }
+
+(:test)
+function plyoBoxSection(logger as Logger) as Boolean {
+    var plyo = Moves.order(4, -1);
+    return Moves.SECTIONS.size() == 5 && plyo.size() == 6 && plyo[0] == 36
+        && Moves.entries(36) == 6 && Moves.weighted(37) && !Moves.weighted(41);
+}

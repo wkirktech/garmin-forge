@@ -3,7 +3,7 @@ import Toybox.Lang;
 // The moves and the pure math (no storage, no UI) so the tests can check it.
 module Moves {
 
-    const SECTIONS = ["Lower body", "Upper body", "Abs / core", "Grip"];
+    const SECTIONS = ["Lower body", "Upper body", "Abs / core", "Grip", "Plyo box"];
     const GRIP = 3;
 
     // Patterns (user 12-23: a fixed recipe per move, no setup):
@@ -61,7 +61,13 @@ module Moves {
         ["Mtn Climber Push-ups", 1, REPS, 6, 0, false, "Knees in, then a push-up"],        // 32
         ["Arnold Press", 1, HEAVY, 10, 20, false, "Palms in, twist as you press"],         // 33
         ["Commandos", 1, REPS, 10, 0, false, "Forearms to hands and back, hips still"],   // 34
-        ["DB Hammer Curls", 1, HEAVY, 12, 25, false, "Palms in, fast, no swing"]           // 35
+        ["DB Hammer Curls", 1, HEAVY, 12, 25, false, "Palms in, fast, no swing"],          // 35
+        ["SA KB Step-ups", 4, RAMP, 10, 25, false, "Bell in one hand, drive up tall"],     // 36
+        ["SA KB Bulgarian Split", 4, RAMP, 10, 25, false, "Back foot on the box, knee down"], // 37
+        ["Single Leg Box Dips", 4, REPS, 8, 0, false, "Reps each leg, hands on the box"],  // 38
+        ["Pike Crawl + Taps", 4, REPS, 5, 0, false, "Feet on box, walk out, 4 taps, back"], // 39
+        ["Incline Push-ups", 4, REPS, 15, 0, false, "Hands on the box, chest to the edge"], // 40
+        ["Burpee Box Jumps", 4, REPS, 10, 0, false, "Burpee, jump up, stand tall, step down"] // 41
     ];
 
     function name(i as Number) as String { return (ALL[i] as Array)[0] as String; }
