@@ -72,6 +72,7 @@ class Session {
         var p = Moves.pattern(i);
         var s = Moves.SETS + "x" + targetReps(i);
         if (p == Moves.HAND) { return s + " each hand"; }
+        if (p == Moves.RAMP) { var w = weight(i); return s + " each leg @ " + w + "-" + Moves.setLb(i, w, Moves.SETS) + " lb"; }
         if (p == Moves.HOLD) { return s + " sec"; }
         if (p == Moves.ROLL) { return s + " rolls @ " + weight(i) + " lb"; }
         if (p == Moves.HEAVY) { return s + " @ " + weight(i) + " lb"; }
@@ -91,12 +92,17 @@ class Session {
     }
 
     function setNo() as Number {
-        return Moves.pattern(idx) == Moves.HAND ? entry / 2 + 1 : entry + 1;
+        return Moves.sided(idx) ? entry / 2 + 1 : entry + 1;
     }
 
     function hand() as String {
-        if (Moves.pattern(idx) != Moves.HAND) { return ""; }
+        if (!Moves.sided(idx)) { return ""; }
         return entry % 2 == 0 ? "RIGHT" : "LEFT";
+    }
+
+    // This set's weight (ramp moves: base + 5 lb per set).
+    function setLbNow() as Number {
+        return Moves.setLb(idx, lb, setNo());
     }
 
     function finished() as Boolean {
@@ -118,7 +124,7 @@ class Session {
     // Log one entry. Returns the rest in seconds before the next one (-1 = move finished).
     function logEntry() as Number {
         var hold = Moves.pattern(idx) == Moves.HOLD;
-        record(Moves.weighted(idx) ? lb : 0, hold ? 0 : reps, KIND_SET, idx, hold ? reps : 0);
+        record(Moves.weighted(idx) ? setLbNow() : 0, hold ? 0 : reps, KIND_SET, idx, hold ? reps : 0);
         if (reps < _target) { _allHit = false; }
         if (reps < _fewest) { _fewest = reps; }
         entry += 1;

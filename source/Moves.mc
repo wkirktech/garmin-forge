@@ -13,6 +13,7 @@ module Moves {
     const ROLL = 3;    // wrist roller: rolls (all the way up and down) @ lb. All hit -> +5 lb.
     const HOLD = 4;    // hold for seconds (timer). Every hold full -> +5 s.
     const TEST = 5;    // weekly grip test (its own screen)
+    const RAMP = 6;    // per leg, right then left, +5 lb each set (20/25/30). Every set hit -> +1 rep.
 
     const SETS = 3;
     const STEP_LB = 5;
@@ -48,7 +49,8 @@ module Moves {
         ["Rope Hang", 3, HOLD, 20, 0, false, "Hang on the ropes, START to begin"],        // 21
         ["Deep Push-ups", 1, REPS, 10, 0, false, "Hands up on blocks, chest below hands"], // 22
         ["Weighted Calf Raise", 0, HEAVY, 12, 25, false, "Full stretch, pause at the top"], // 23
-        ["Leg Raises", 2, REPS, 10, 0, false, "Legs straight, lower slow"]               // 24
+        ["Hanging Leg Raises", 2, REPS, 10, 0, false, "Hang from the bar, no swing"],     // 24
+        ["KB Tib Raise", 0, RAMP, 10, 20, false, "Toes up to the shin, slow down"]        // 25
     ];
 
     function name(i as Number) as String { return (ALL[i] as Array)[0] as String; }
@@ -69,18 +71,29 @@ module Moves {
 
     function weighted(i as Number) as Boolean {
         var p = pattern(i);
-        return p == HEAVY || p == ROLL;
+        return p == HEAVY || p == ROLL || p == RAMP;
+    }
+
+    // Right then left: each set logs two entries.
+    function sided(i as Number) as Boolean {
+        var p = pattern(i);
+        return p == HAND || p == RAMP;
+    }
+
+    // Weight for set n (1-based): ramp moves add 5 lb per set, the rest stay at lb.
+    function setLb(i as Number, lb as Number, n as Number) as Number {
+        return pattern(i) == RAMP ? lb + STEP_LB * (n - 1) : lb;
     }
 
     // Log entries per move: per-hand moves log right and left separately.
     function entries(i as Number) as Number {
-        return pattern(i) == HAND ? SETS * 2 : SETS;
+        return sided(i) ? SETS * 2 : SETS;
     }
 
     // Rest after entry n (0-based). None between right and left hand, longer for heavy sets.
     function restAfter(i as Number, n as Number) as Number {
         var p = pattern(i);
-        if (p == HAND && n % 2 == 0) { return 0; }
+        if (sided(i) && n % 2 == 0) { return 0; }
         return p == HEAVY ? 90 : 60;
     }
 
