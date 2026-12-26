@@ -1,3 +1,4 @@
+import Toybox.Application;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
@@ -196,10 +197,10 @@ class ChallengeView extends WatchUi.View {
             _clip.draw(dc, frames as Array<ResourceId>, m, 105, 44);
         }
         fit(dc, 300, Moves.name(m), Ui.WHITE);
-        var amt = Moves.cue(m) + (Moves.weighted(m) ? " @ " + session().lb + " lb" : "");
+        var amt = Moves.cue(m) + (Moves.weighted(m) ? " @ " + session().weight(m) + " lb" : "");
         Ui.center(dc, 326, Graphics.FONT_XTINY, amt, Ui.ORANGE);
         var hint = "START  done";
-        if (state == Ch.READY) { hint = "START  go" + (round == 0 ? " · hold UP lb" : ""); }
+        if (state == Ch.READY) { hint = "START go · hold UP lb"; }
         else if (state == Ch.REST) { hint = "START  skip rest"; }
         else if (_kind == Moves.CH_EMOM) { hint = "START  skip ahead"; }
         Ui.center(dc, 350, Graphics.FONT_XTINY, hint, Ui.GREY);
@@ -220,21 +221,22 @@ class ChallengeDelegate extends WatchUi.BehaviorDelegate {
         return true;
     }
 
-    // Hold UP: the challenge kettlebell (before the first round starts).
+    // Hold UP any time: this move's weight (during a rest: the next move's). Kept for next time.
     function onMenu() as Boolean {
-        if (_v.state != Ch.READY || _v.round > 0) { return true; }
-        var b = session();
-        var cur = b.weight(b.idx);
+        if (_v.state == Ch.DONE) { return true; }
+        var mv = _v.move();
+        if (!Moves.weighted(mv)) { return true; }
+        var cur = session().weight(mv);
         var ws = Moves.weightChoices(cur);
         var focus = 0;
-        var m = new WatchUi.Menu2({ :title => "Kettlebell lb" });
+        var m = new WatchUi.Menu2({ :title => Moves.name(mv) });
         for (var i = 0; i < ws.size(); i++) {
             var w = ws[i];
             if (w == cur) { focus = i; }
             m.addItem(new WatchUi.MenuItem(w + " lb", w == cur ? "current" : null, w, null));
         }
         m.setFocus(focus);
-        WatchUi.pushView(m, new WeightDelegate(), WatchUi.SLIDE_UP);
+        WatchUi.pushView(m, new MoveWeightDelegate(mv), WatchUi.SLIDE_UP);
         return true;
     }
 
@@ -243,5 +245,21 @@ class ChallengeDelegate extends WatchUi.BehaviorDelegate {
         _v.onHide();
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
         return true;
+    }
+}
+
+// Weight for one challenge move (Storage w<move>); the timers keep running underneath.
+class MoveWeightDelegate extends WatchUi.Menu2InputDelegate {
+
+    private var _m as Number;
+
+    function initialize(m as Number) {
+        Menu2InputDelegate.initialize();
+        _m = m;
+    }
+
+    function onSelect(item as WatchUi.MenuItem) as Void {
+        Application.Storage.setValue("w" + _m, item.getId() as Number);
+        WatchUi.popView(WatchUi.SLIDE_DOWN);
     }
 }

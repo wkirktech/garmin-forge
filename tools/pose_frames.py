@@ -79,6 +79,9 @@ def main():
     ap.add_argument("--wide", action="store_true")
     ap.add_argument("--follow", action="store_true")
     ap.add_argument("--pad", type=float, default=0.04)
+    ap.add_argument("--size", type=float, help="--follow: crop height (fraction); smaller zooms in, the head may go")
+    ap.add_argument("--anchor", choices=["center", "bottom"], default="center",
+                    help="--follow: bottom keeps the feet in and lets the head go first")
     a = ap.parse_args()
     vw, vh = dims(a.video)
     aw, ah = (480, int(480 * vh / vw))
@@ -117,11 +120,15 @@ def main():
         # one size for all frames: the size fitting the biggest frame box, then each frame centered on its body
         sizes = [fit(b, vw, vh, a.wide, a.pad) for _, b in got]
         bw, bh = max(s[2] for s in sizes), max(s[3] for s in sizes)
+        if a.size:
+            bh = a.size
+            bw = round(bh * vh / vw * ((4 / 3) if a.wide else (3 / 4)), 3)
         spots = []
         for t, b in got:
             cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
             x = min(max(cx - bw / 2, 0), 1 - bw)
-            y = min(max(cy - bh / 2, 0), 1 - bh)
+            y = (b[3] + a.pad - bh) if a.anchor == "bottom" else cy - bh / 2
+            y = min(max(y, 0), 1 - bh)
             spots.append(f"({t}, {x:.3f}, {y:.3f})")
         print("follow [" + ", ".join(spots) + f"], (0, 0, {bw}, {bh})")
 

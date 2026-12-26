@@ -77,7 +77,7 @@ class Session {
             var head = kind == Moves.CH_EMOM ? "35 min EMOM"
                 : (best > 0 ? (kind == Moves.CH_TIME ? "Best round " : "Best ") + Moves.clock(best)
                     : Moves.chRounds(i) + " rounds for time");
-            return head + "  ·  " + weight(i) + " lb";
+            return head;
         }
         if (p == Moves.HAND) { return s + " each hand"; }
         if (p == Moves.RAMP) { return s + " each side @ " + weight(i) + " lb"; }
@@ -163,9 +163,9 @@ class Session {
     }
 
     // KB challenge: one move of a round done (reps @ the challenge kettlebell).
-    // timed (EMOM) moves log seconds worked in hold_s instead of reps.
+    // timed (EMOM) moves log seconds worked in hold_s instead of reps. Each move has its own weight (w<m>).
     function challengeMove(m as Number, secs as Number) as Void {
-        record(Moves.weighted(m) ? lb : 0, secs > 0 ? 0 : Moves.startReps(m), KIND_SET, m, secs);
+        record(Moves.weighted(m) ? weight(m) : 0, secs > 0 ? 0 : Moves.startReps(m), KIND_SET, m, secs);
     }
 
     // A round finished: logged under the challenge (set_reps = round, hold_s = seconds).
