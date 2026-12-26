@@ -6,7 +6,7 @@ Writes resources-media/ (jpg frames + clips.xml) and source-media/Media.mc (Medi
 frame ids, or null when the move has no clip). Both are git-ignored: the videos belong to their creators.
 A clip whose video is missing is left out (the move shows its plain number screen).
 """
-import argparse, glob, os, shutil, subprocess, tempfile
+import argparse, glob, os, shutil, subprocess, sys, tempfile
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -15,15 +15,11 @@ SRC = os.path.join(ROOT, "source-media")
 DEFAULT_DIR = os.path.join(os.path.expanduser("~"), "Videos", "Fitness for Life")
 FRAMES, W, H, QUALITY = 4, 180, 240, 80
 
-# Moves.ALL index -> (video id, frame times in s (4, a time may repeat for a there-and-back loop),
-#   crop: a number = 3:4 crop placed 0 top .. 1 bottom, or (x, y, w, h) fractions to zoom in; keep w*vw : h*vh = 3:4)
-CLIPS = {
-    26: ("VIDEO_ID", [0.7, 1.0, 1.3, 1.6], 0.55),                      # KB Foot March (foot through the handle, knee up)
-    27: ("VIDEO_ID", [4.0, 4.8, 5.6, 4.8], (0.045, 0.09, 0.87, 0.87)),  # KB Windmill (slide 1): up, down, back up
-    28: ("VIDEO_ID", [0.5, 1.5, 2.5, 3.5], (0.065, 0.17, 0.83, 0.83)),  # KB Circles (slide 2)
-    29: ("VIDEO_ID", [0.0, 1.2, 2.5, 4.2], 0.5),                       # KB Overhead March (slide 3): L knee, stand, R knee, stand
-    30: ("VIDEO_ID", [1.25, 2.1, 2.9, 2.1], (0.125, 0.21, 0.75, 0.75)), # KB Side Dip (slide 4): up, dip, back up
-}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from clips_local import CLIPS      # your sources, never committed
+except ImportError:
+    from clips_example import CLIPS    # no sources: no clips
 
 
 def size(path):
@@ -56,7 +52,7 @@ def main():
     xml, cases = ["<drawables>"], []
     with tempfile.TemporaryDirectory() as tmp:
         for m, (vid, times, frac) in sorted(CLIPS.items()):
-            match = [v for v in videos if vid in os.path.basename(v)]
+            match = [v for v in videos if vid and vid in os.path.basename(v)]
             if not match:
                 print(f"move {m}: video {vid} not found, no clip")
                 continue

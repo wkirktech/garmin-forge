@@ -7,3 +7,4 @@ developer_key*
 __pycache__/
 resources-media/
 source-media/
+tools/clips_local.py
