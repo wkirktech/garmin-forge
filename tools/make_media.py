@@ -61,6 +61,9 @@ def main():
             wide = isinstance(frac, tuple) and vw * frac[2] > vh * frac[3]
             fw, fh = (H, W) if wide else (W, H)
             for f, t in enumerate(times):
+                if isinstance(t, (list, tuple)):   # (t, x, y): this frame's own crop spot (same size), follows a panning camera
+                    t, fx, fy = t
+                    c = crop(match[0], (fx, fy, frac[2], frac[3]))
                 png, fn = os.path.join(tmp, f"{m}_{f}.png"), f"clip_{m}_{f}.jpg"
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", match[0], "-frames:v", "1",
                                 "-vf", f"{c},scale={fw}:{fh}:flags=lanczos", png], check=True)
