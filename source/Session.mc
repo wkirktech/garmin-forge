@@ -72,7 +72,7 @@ class Session {
         var p = Moves.pattern(i);
         var s = Moves.SETS + "x" + targetReps(i);
         if (p == Moves.HAND) { return s + " each hand"; }
-        if (p == Moves.RAMP) { var w = weight(i); return s + " each side @ " + w + "-" + Moves.setLb(i, w, Moves.SETS) + " lb"; }
+        if (p == Moves.RAMP) { return s + " each side @ " + weight(i) + " lb"; }
         if (p == Moves.HOLD) { return s + " sec"; }
         if (p == Moves.ROLL) { return s + " rolls @ " + weight(i) + " lb"; }
         if (p == Moves.HEAVY) { return s + " @ " + weight(i) + " lb"; }
@@ -133,9 +133,8 @@ class Session {
             Application.Storage.setValue("r" + idx, n[0]);
             Application.Storage.setValue("w" + idx, n[1]);
             Application.Storage.setValue("d" + idx, today());
-            nextText = _allHit
-                ? (n[1] > lb ? "+" + Moves.STEP_LB + " lb next time" : "Next time: " + n[0] + " " + Moves.unit(idx))
-                : "Same target next time";
+            nextText = n[0] != _target ? "Next time: " + n[0] + " " + Moves.unit(idx)
+                : (Moves.weighted(idx) ? "Next time: same, " + lb + " lb" : "Same target next time");
             return -1;
         }
         // a hold keeps its target each set; reps carry what you just did

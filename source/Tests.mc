@@ -18,9 +18,9 @@ function movesAreWellFormed(logger as Logger) as Boolean {
 
 (:test)
 function heavyAddsWeightOnlyWhenAllHit(logger as Logger) as Boolean {
-    var hit = Moves.next(0, 5, 90, true, 5);       // slant squat 3x5 @ 90, all hit
+    var hit = Moves.next(0, 5, 90, true, 5);       // slant squat 3x5 @ 90, all hit: weight stays (user picks)
     var miss = Moves.next(0, 5, 90, false, 3);
-    return hit[0] == 5 && hit[1] == 95 && miss[0] == 5 && miss[1] == 90;
+    return hit[0] == 5 && hit[1] == 90 && miss[0] == 5 && miss[1] == 90;
 }
 
 (:test)
@@ -43,7 +43,7 @@ function gripperCapsAtEight(logger as Logger) as Boolean {
 function rollerAndHold(logger as Logger) as Boolean {
     var roll = Moves.next(19, 1, 10, true, 1);
     var hang = Moves.next(21, 20, 0, true, 20);
-    return roll[0] == 1 && roll[1] == 15 && hang[0] == 25 && Moves.restAfter(0, 0) == 90;
+    return roll[0] == 1 && roll[1] == 10 && hang[0] == 25 && Moves.restAfter(0, 0) == 90;
 }
 
 (:test)
@@ -69,7 +69,7 @@ function newMovesAndWeightChoices(logger as Logger) as Boolean {
     var ws = Moves.weightChoices(20);
     var calf = Moves.next(23, 12, 25, true, 12);
     return Moves.name(22).equals("Deep Push-ups") && Moves.section(22) == 1
-        && Moves.name(23).equals("Weighted Calf Raise") && Moves.weighted(23) && calf[1] == 30
+        && Moves.name(23).equals("Weighted Calf Raise") && Moves.weighted(23) && calf[1] == 25
         && Moves.name(24).equals("Hanging Leg Raises") && Moves.section(24) == 2
         && ws[0] == 5 && ws[2] == 15 && ws[ws.size() - 1] == 70;
 }
@@ -77,7 +77,7 @@ function newMovesAndWeightChoices(logger as Logger) as Boolean {
 (:test)
 function tibRaiseRampsPerSet(logger as Logger) as Boolean {
     var n = Moves.next(25, 10, 20, true, 10);
-    return Moves.setLb(25, 20, 1) == 20 && Moves.setLb(25, 20, 2) == 25 && Moves.setLb(25, 20, 3) == 30
+    return Moves.setLb(25, 20, 1) == 20 && Moves.setLb(25, 20, 2) == 20 && Moves.setLb(25, 20, 3) == 20
         && Moves.entries(25) == 6 && Moves.restAfter(25, 0) == 0 && Moves.restAfter(25, 1) == 60
         && n[0] == 11 && n[1] == 20 && Moves.setLb(0, 90, 3) == 90;
 }

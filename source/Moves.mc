@@ -7,13 +7,14 @@ module Moves {
     const GRIP = 3;
 
     // Patterns (user 12-23: a fixed recipe per move, no setup):
-    const HEAVY = 0;   // sets x reps @ lb. Every rep of every set -> +5 lb next time.
+    // Weight never changes by itself (user 12-25): every set uses the lb you pick (hold UP), and it stays there.
+    const HEAVY = 0;   // sets x reps @ lb. Same reps and lb next time.
     const REPS = 1;    // sets x reps, bodyweight. Every set hit -> fewest reps done + 1.
     const HAND = 2;    // per hand, right then left. Every set hit -> +1 rep (up to HAND_CAP).
-    const ROLL = 3;    // wrist roller: rolls (all the way up and down) @ lb. All hit -> +5 lb.
+    const ROLL = 3;    // wrist roller: rolls (all the way up and down) @ lb. Same next time.
     const HOLD = 4;    // hold for seconds (timer). Every hold full -> +5 s.
     const TEST = 5;    // weekly grip test (its own screen)
-    const RAMP = 6;    // per leg, right then left, +5 lb each set (20/25/30). Every set hit -> +1 rep.
+    const RAMP = 6;    // weighted, right side then left, same lb every set. Every set hit -> +1 rep.
 
     const SETS = 3;
     const STEP_LB = 5;
@@ -85,9 +86,9 @@ module Moves {
         return p == HAND || p == RAMP;
     }
 
-    // Weight for set n (1-based): ramp moves add 5 lb per set, the rest stay at lb.
+    // Weight for set n (1-based): the same lb for every set (no automatic steps).
     function setLb(i as Number, lb as Number, n as Number) as Number {
-        return pattern(i) == RAMP ? lb + STEP_LB * (n - 1) : lb;
+        return lb;
     }
 
     // Log entries per move: per-hand moves log right and left separately.
@@ -115,7 +116,7 @@ module Moves {
     function next(i as Number, target as Number, lb as Number, allHit as Boolean, fewest as Number) as Array<Number> {
         if (!allHit) { return [target, lb]; }
         var p = pattern(i);
-        if (p == HEAVY || p == ROLL) { return [target, lb + STEP_LB]; }
+        if (p == HEAVY || p == ROLL) { return [target, lb]; }
         if (p == HOLD) { return [target + HOLD_STEP, lb]; }
         if (p == HAND) { return [fewest + 1 > HAND_CAP ? HAND_CAP : fewest + 1, lb]; }
         return [fewest + 1, lb];

@@ -220,7 +220,6 @@ class SetDelegate extends WatchUi.BehaviorDelegate {
         var ws = Moves.weightChoices(cur);
         var focus = 0;
         var title = _v.state == St.DONE ? "Next time lb" : "Weight lb";
-        if (Moves.pattern(b.idx) == Moves.RAMP) { title = _v.state == St.DONE ? "Next set 1 lb" : "Set 1 lb"; }
         var m = new WatchUi.Menu2({ :title => title });
         for (var k = 0; k < ws.size(); k++) {
             var w = ws[k];
