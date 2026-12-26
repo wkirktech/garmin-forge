@@ -53,9 +53,9 @@ module Moves {
         ["KB Tib Raise", 0, RAMP, 10, 20, false, "Toes up to the shin, slow down"],       // 25
         ["KB Foot March", 0, RAMP, 10, 25, false, "Foot through the handle, knee high"],  // 26
         ["KB Windmill", 2, RAMP, 8, 15, false, "Bell overhead, eyes on it, hinge down"],  // 27
-        ["KB Circles", 2, RAMP, 8, 15, false, "Pass it around your waist each way"],      // 28
-        ["KB Overhead March", 2, RAMP, 8, 15, false, "Bell locked out overhead, march"],  // 29
-        ["KB Side Dip", 2, RAMP, 8, 25, false, "Bell at your side, bend sideways"]        // 30
+        ["KB Circles", 2, RAMP, 8, 65, false, "Pass it around your waist each way"],      // 28
+        ["KB Overhead March", 2, RAMP, 8, 60, false, "Bell locked out overhead, march"],  // 29
+        ["KB Side Dip", 2, RAMP, 8, 60, false, "Bell at your side, bend sideways"]        // 30
     ];
 
     function name(i as Number) as String { return (ALL[i] as Array)[0] as String; }

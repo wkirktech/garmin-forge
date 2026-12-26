@@ -126,9 +126,12 @@ class SetView extends WatchUi.View {
         var b = session();
         var i = b.idx;
         Ui.clear(dc);
-        var name = Moves.name(i);
-        var f = dc.getTextWidthInPixels(name, Graphics.FONT_SMALL) > 290 ? Graphics.FONT_TINY : Graphics.FONT_SMALL;
-        Ui.center(dc, 100, f, name, Ui.WHITE);
+        // The name is left off a clip screen: the clip sits where it would be (it's on the list already).
+        if (!(state == St.READY && Media.frames(i) != null)) {
+            var name = Moves.name(i);
+            var f = dc.getTextWidthInPixels(name, Graphics.FONT_SMALL) > 290 ? Graphics.FONT_TINY : Graphics.FONT_SMALL;
+            Ui.center(dc, 100, f, name, Ui.WHITE);
+        }
 
         if (state == St.DONE) {
             Ui.center(dc, 55, Graphics.FONT_XTINY, Moves.SETS + " OF " + Moves.SETS + " SETS", Ui.GREEN);

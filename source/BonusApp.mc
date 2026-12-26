@@ -17,6 +17,12 @@ class BonusApp extends Application.AppBase {
     }
 
     function getInitialView() {
+        // 12-25: new start weights for KB Circles 65 / Overhead March 60 / Side Dip 60: drop any saved test weights once.
+        if (Session.count("wv") < 1) {
+            var ks = ["w28", "w29", "w30", "r28", "r29", "r30"];
+            for (var k = 0; k < ks.size(); k++) { Application.Storage.deleteValue(ks[k] as String); }
+            Application.Storage.setValue("wv", 1);
+        }
         return [new MainMenu(), new MainDelegate()];
     }
 

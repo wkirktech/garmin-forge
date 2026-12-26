@@ -15,13 +15,14 @@ SRC = os.path.join(ROOT, "source-media")
 DEFAULT_DIR = os.path.join(os.path.expanduser("~"), "Videos", "Fitness for Life")
 FRAMES, W, H, QUALITY = 4, 180, 240, 80
 
-# Moves.ALL index -> (video id, start s, end s, crop position 0 top .. 1 bottom for tall videos)
+# Moves.ALL index -> (video id, frame times in s (4, a time may repeat for a there-and-back loop),
+#   crop: a number = 3:4 crop placed 0 top .. 1 bottom, or (x, y, w, h) fractions to zoom in; keep w*vw : h*vh = 3:4)
 CLIPS = {
-    26: ("VIDEO_ID", 0.7, 1.6, 0.55),   # KB Foot March (foot through the handle, knee up)
-    27: ("VIDEO_ID", 3.8, 5.6, 0.5),    # KB Windmill (slide 1)
-    28: ("VIDEO_ID", 0.5, 3.5, 0.5),    # KB Circles (slide 2)
-    29: ("VIDEO_ID", 2.25, 3.25, 0.5),  # KB Overhead March (slide 3)
-    30: ("VIDEO_ID", 1.5, 3.0, 0.5),    # KB Side Dip (slide 4)
+    26: ("VIDEO_ID", [0.7, 1.0, 1.3, 1.6], 0.55),                      # KB Foot March (foot through the handle, knee up)
+    27: ("VIDEO_ID", [4.0, 4.8, 5.6, 4.8], (0.045, 0.09, 0.87, 0.87)),  # KB Windmill (slide 1): up, down, back up
+    28: ("VIDEO_ID", [0.5, 1.5, 2.5, 3.5], (0.065, 0.17, 0.83, 0.83)),  # KB Circles (slide 2)
+    29: ("VIDEO_ID", [0.0, 1.2, 2.5, 4.2], 0.5),                       # KB Overhead March (slide 3): L knee, stand, R knee, stand
+    30: ("VIDEO_ID", [1.25, 2.1, 2.9, 2.1], (0.125, 0.21, 0.75, 0.75)), # KB Side Dip (slide 4): up, dip, back up
 }
 
 
@@ -33,6 +34,9 @@ def size(path):
 
 def crop(path, frac):
     w, h = size(path)
+    if isinstance(frac, tuple):
+        x, y, bw, bh = frac
+        return f"crop={int(w * bw)}:{int(h * bh)}:{int(w * x)}:{int(h * y)}"
     if h * 3 >= w * 4:
         ch = w * 4 // 3
         return f"crop={w}:{ch}:0:{int((h - ch) * frac)}"
@@ -51,14 +55,13 @@ def main():
     os.makedirs(SRC)
     xml, cases = ["<drawables>"], []
     with tempfile.TemporaryDirectory() as tmp:
-        for m, (vid, a, b, frac) in sorted(CLIPS.items()):
+        for m, (vid, times, frac) in sorted(CLIPS.items()):
             match = [v for v in videos if vid in os.path.basename(v)]
             if not match:
                 print(f"move {m}: video {vid} not found, no clip")
                 continue
             c, ids = crop(match[0], frac), []
-            for f in range(FRAMES):
-                t = a + (b - a) * f / (FRAMES - 1)
+            for f, t in enumerate(times):
                 png, fn = os.path.join(tmp, f"{m}_{f}.png"), f"clip_{m}_{f}.jpg"
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", match[0], "-frames:v", "1",
                                 "-vf", f"{c},scale={W}:{H}:flags=lanczos", png], check=True)
