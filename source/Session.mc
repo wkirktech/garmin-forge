@@ -73,7 +73,11 @@ class Session {
         var s = Moves.SETS + "x" + targetReps(i);
         if (p == Moves.CHAL) {
             var best = count("cb" + i);
-            return (best > 0 ? "Best " + Moves.clock(best) + "  ·  " : "2 rounds for time  ·  ") + weight(i) + " lb";
+            var kind = Moves.chKind(i);
+            var head = kind == Moves.CH_EMOM ? "35 min EMOM"
+                : (best > 0 ? (kind == Moves.CH_TIME ? "Best round " : "Best ") + Moves.clock(best)
+                    : Moves.chRounds(i) + " rounds for time");
+            return head + "  ·  " + weight(i) + " lb";
         }
         if (p == Moves.HAND) { return s + " each hand"; }
         if (p == Moves.RAMP) { return s + " each side @ " + weight(i) + " lb"; }
@@ -159,16 +163,21 @@ class Session {
     }
 
     // KB challenge: one move of a round done (reps @ the challenge kettlebell).
-    function challengeMove(m as Number) as Void {
-        record(Moves.weighted(m) ? lb : 0, Moves.startReps(m), KIND_SET, m, 0);
+    // timed (EMOM) moves log seconds worked in hold_s instead of reps.
+    function challengeMove(m as Number, secs as Number) as Void {
+        record(Moves.weighted(m) ? lb : 0, secs > 0 ? 0 : Moves.startReps(m), KIND_SET, m, secs);
     }
 
-    // A round finished: logged under the challenge (set_reps = round, hold_s = seconds). Keeps the best round.
+    // A round finished: logged under the challenge (set_reps = round, hold_s = seconds).
     function challengeRound(round as Number, secs as Number) as Void {
         record(lb, round, KIND_SET, idx, secs);
+        Application.Storage.setValue("d" + idx, today());
+    }
+
+    // Keep the best (lowest) time: best round for challenge 1, best total for circuits.
+    function challengeBest(secs as Number) as Void {
         var best = count("cb" + idx);
         if (best <= 0 || secs < best) { Application.Storage.setValue("cb" + idx, secs); }
-        Application.Storage.setValue("d" + idx, today());
     }
 
     function testSqueeze(handIdx as Number, lbs as Number, tryNo as Number) as Void {

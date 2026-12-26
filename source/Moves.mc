@@ -19,8 +19,13 @@ module Moves {
     const RAMP = 6;    // weighted, right side then left, same lb every set. Every set hit -> +1 rep.
 
     const SETS = 3;
-    const CH1 = [43, 44, 45, 46, 47];   // KB Challenge 1: 50-40-30-20-10, one kettlebell
-    const CH_ROUNDS = 2;
+    // Challenges (one kettlebell each). A challenge's moves are HIDDEN rows; their cue column = the amount shown.
+    const CH_TIME = 0;      // rounds for time: START after each move
+    const CH_CIRCUIT = 1;   // START after each move, then a rest countdown (START skips), next move on its own
+    const CH_EMOM = 2;      // timed: work countdown, rest countdown, next move, all on their own
+    const CH1 = [43, 44, 45, 46, 47];   // KB Challenge 1: 50-40-30-20-10, 2 rounds for time, no rest (user)
+    const CH2 = [49, 50, 51, 52, 53];   // KB Challenge 2: legs, 10 each, 4 rounds, 45 s rest between moves
+    const CH3 = [55, 56, 57, 58, 59, 60, 61];   // KB Challenge 3: 35 min EMOM, 40 s on / 20 s off, 5 rounds
     const STEP_LB = 5;
     const HAND_CAP = 8;      // CoC 1.5 at 3x8 per hand = ready for the No. 2
     const HOLD_STEP = 5;
@@ -73,11 +78,25 @@ module Moves {
         ["Incline Push-ups", 4, REPS, 15, 0, false, "Hands on the box, chest to the edge"], // 40
         ["Burpee Box Jumps", 4, REPS, 10, 0, false, "Burpee, jump up, stand tall, step down"], // 41
         ["KB Challenge 1", 5, CHAL, 0, 25, false, "50-40-30-20-10, 2 rounds, beat round 1"], // 42
-        ["KB Sumo Squats", HIDDEN, HEAVY, 50, 25, false, "Wide stance, bell between the feet"],  // 43
-        ["Russian KB Swings", HIDDEN, HEAVY, 40, 25, false, "Hinge, snap the hips, bell to chest"], // 44
-        ["Goblet Reverse Lunges", HIDDEN, HEAVY, 30, 25, false, "Bell at the chest, step back"],   // 45
-        ["Alt KB Snatches", HIDDEN, HEAVY, 20, 25, false, "Swing to overhead, switch hands"],      // 46
-        ["Push-ups", HIDDEN, REPS, 10, 0, false, "Chest to the floor"]                           // 47
+        ["KB Sumo Squats", HIDDEN, HEAVY, 50, 25, false, "50 reps"],                              // 43
+        ["Russian KB Swings", HIDDEN, HEAVY, 40, 25, false, "40 reps"],                           // 44
+        ["Goblet Reverse Lunges", HIDDEN, HEAVY, 30, 25, false, "30 reps"],                       // 45
+        ["Alt KB Snatches", HIDDEN, HEAVY, 20, 25, false, "20 reps, switch hands"],               // 46
+        ["Push-ups", HIDDEN, REPS, 10, 0, false, "10 reps"],                                     // 47
+        ["KB Challenge 2", 5, CHAL, 0, 25, false, "Legs: 5 moves x 10, 4 rounds"],                // 48
+        ["Walking Lunge + Kickback", HIDDEN, HEAVY, 10, 25, false, "10 each way"],                // 49
+        ["Duck Walk", HIDDEN, HEAVY, 10, 25, false, "10 each way"],                               // 50
+        ["Sumo Squat + RDL", HIDDEN, HEAVY, 10, 25, false, "10 of each"],                        // 51
+        ["B Stance RDL", HIDDEN, HEAVY, 10, 25, false, "10 each way"],                            // 52
+        ["Cossack Squat", HIDDEN, HEAVY, 10, 25, false, "10 each way"],                           // 53
+        ["KB Challenge 3", 5, CHAL, 0, 25, false, "35 min EMOM, 40 on / 20 off"],                 // 54
+        ["Invisible Chair Step-ups", HIDDEN, HEAVY, 40, 25, false, "40 sec"],                     // 55
+        ["Sumo Squat to Jump Squat", HIDDEN, HEAVY, 40, 25, false, "40 sec"],                     // 56
+        ["OH Front to Back Lunges", HIDDEN, HEAVY, 40, 25, false, "40 sec, alternate legs"],      // 57
+        ["Single Leg Deadlifts", HIDDEN, HEAVY, 40, 25, false, "20 sec each leg"],                // 58
+        ["Alt Lateral Low Lunges", HIDDEN, HEAVY, 40, 25, false, "40 sec"],                       // 59
+        ["American KB Swings", HIDDEN, HEAVY, 40, 25, false, "40 sec"],                           // 60
+        ["Single Leg Glute Bridges", HIDDEN, HEAVY, 40, 25, false, "20 sec each leg"]             // 61
     ];
 
     function name(i as Number) as String { return (ALL[i] as Array)[0] as String; }
@@ -172,6 +191,16 @@ module Moves {
         var d = now - before;
         return now + " (" + (d >= 0 ? "+" : "") + d + ")";
     }
+
+    function chMoves(c as Number) as Array<Number> {
+        if (c == 48) { return CH2; }
+        if (c == 54) { return CH3; }
+        return CH1;
+    }
+    function chRounds(c as Number) as Number { return c == 48 ? 4 : (c == 54 ? 5 : 2); }
+    function chKind(c as Number) as Number { return c == 48 ? CH_CIRCUIT : (c == 54 ? CH_EMOM : CH_TIME); }
+    function chRest(c as Number) as Number { return c == 48 ? 45 : (c == 54 ? 20 : 0); }
+    function chWork(c as Number) as Number { return c == 54 ? 40 : 0; }
 
     // "6:12"
     function clock(s as Number) as String {

@@ -95,7 +95,9 @@ function kbChallengeIsTheCircuit(logger as Logger) as Boolean {
     var reps = 0;
     for (var k = 0; k < Moves.CH1.size(); k++) { reps += Moves.startReps(Moves.CH1[k]); }
     var list = Moves.order(5, -1);
-    return reps == 150 && list.size() == 1 && list[0] == 42 && Moves.order(Moves.HIDDEN, -1).size() == 5
+    return reps == 150 && list.size() == 3 && list[0] == 42 && Moves.order(Moves.HIDDEN, -1).size() == 17
+        && Moves.chMoves(48).size() == 5 && Moves.chMoves(54).size() == 7 && Moves.chRounds(54) * Moves.chMoves(54).size() == 35
+        && Moves.chKind(54) == Moves.CH_EMOM && Moves.chWork(54) + Moves.chRest(54) == 60
         && Moves.clock(372).equals("6:12") && Moves.beat(372, 358).equals("Beat round 1 by 0:14")
         && Moves.beat(358, 368).equals("0:10 slower than round 1");
 }
