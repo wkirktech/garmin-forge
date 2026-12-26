@@ -30,7 +30,7 @@ class Clip {
         WatchUi.requestUpdate();
     }
 
-    // 180x240 with its top-left at x, y.
+    // Tall 180x240 at x, y; a wide 240x180 clip is centered in the same 180x240 area.
     function draw(dc as Graphics.Dc, frames as Array<ResourceId>, m as Number, x as Number, y as Number) as Void {
         var f = _frame % frames.size();
         var key = m + "_" + f;
@@ -39,6 +39,7 @@ class Clip {
             _bmp = WatchUi.loadResource(frames[f]) as WatchUi.BitmapResource;
             _key = key;
         }
-        dc.drawBitmap(x, y, _bmp as WatchUi.BitmapResource);
+        var bmp = _bmp as WatchUi.BitmapResource;
+        dc.drawBitmap(x + (180 - bmp.getWidth()) / 2, y + (240 - bmp.getHeight()) / 2, bmp);
     }
 }

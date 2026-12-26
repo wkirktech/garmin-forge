@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "resources-media")
 SRC = os.path.join(ROOT, "source-media")
 DEFAULT_DIR = os.path.join(os.path.expanduser("~"), "Videos", "Fitness for Life")
-FRAMES, W, H, QUALITY = 4, 180, 240, 80
+W, H, QUALITY = 180, 240, 80   # tall; a wide crop box (floor moves) makes 240x180
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
@@ -57,10 +57,13 @@ def main():
                 print(f"move {m}: video {vid} not found, no clip")
                 continue
             c, ids = crop(match[0], frac), []
+            vw, vh = size(match[0])
+            wide = isinstance(frac, tuple) and vw * frac[2] > vh * frac[3]
+            fw, fh = (H, W) if wide else (W, H)
             for f, t in enumerate(times):
                 png, fn = os.path.join(tmp, f"{m}_{f}.png"), f"clip_{m}_{f}.jpg"
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", match[0], "-frames:v", "1",
-                                "-vf", f"{c},scale={W}:{H}:flags=lanczos", png], check=True)
+                                "-vf", f"{c},scale={fw}:{fh}:flags=lanczos", png], check=True)
                 Image.open(png).convert("RGB").save(os.path.join(RES, "drawables", fn), quality=QUALITY)
                 xml.append(f'    <bitmap id="Clip{m}_{f}" filename="{fn}" packingFormat="jpg" />')
                 ids.append(f"Rez.Drawables.Clip{m}_{f}")

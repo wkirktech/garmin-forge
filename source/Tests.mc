@@ -53,7 +53,7 @@ function sectionOrderPutsLastFirstAndTestOnTop(logger as Logger) as Boolean {
     var upper = Moves.order(1, 7);                 // last move is from another section: ignored
     return lower[0] == 7 && lower[1] == 0 && lower.size() == 13
         && grip[0] == 17 && grip[1] == 19 && grip.size() == 5
-        && upper[0] == 10 && upper.size() == 5;
+        && upper[0] == 10 && upper.size() == 10;
 }
 
 (:test)

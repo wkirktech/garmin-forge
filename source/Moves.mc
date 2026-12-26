@@ -56,7 +56,12 @@ module Moves {
         ["KB Windmill", 2, RAMP, 8, 15, false, "Bell overhead, eyes on it, hinge down"],  // 27
         ["KB Circles", 2, RAMP, 8, 65, false, "Pass it around your waist each way"],      // 28
         ["KB Overhead March", 2, RAMP, 8, 60, false, "Bell locked out overhead, march"],  // 29
-        ["KB Side Dip", 2, RAMP, 8, 60, false, "Bell at your side, bend sideways"]        // 30
+        ["KB Side Dip", 2, RAMP, 8, 60, false, "Bell at your side, bend sideways"],       // 30
+        ["DB Curl + Press", 1, HEAVY, 10, 20, false, "Curl up, press overhead, lower slow"], // 31
+        ["Mtn Climber Push-ups", 1, REPS, 6, 0, false, "Knees in, then a push-up"],        // 32
+        ["Arnold Press", 1, HEAVY, 10, 20, false, "Palms in, twist as you press"],         // 33
+        ["Commandos", 1, REPS, 10, 0, false, "Forearms to hands and back, hips still"],   // 34
+        ["DB Hammer Curls", 1, HEAVY, 12, 25, false, "Palms in, fast, no swing"]           // 35
     ];
 
     function name(i as Number) as String { return (ALL[i] as Array)[0] as String; }
