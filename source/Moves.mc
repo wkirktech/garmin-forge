@@ -3,7 +3,8 @@ import Toybox.Lang;
 // The moves and the pure math (no storage, no UI) so the tests can check it.
 module Moves {
 
-    const SECTIONS = ["Lower body", "Upper body", "Abs / core", "Grip", "Plyo box"];
+    const SECTIONS = ["Lower body", "Upper body", "Abs / core", "Grip", "Plyo box", "KB Challenge"];
+    const HIDDEN = 99;   // section of moves done only inside a challenge (not listed on their own)
     const GRIP = 3;
 
     // Patterns (user 12-23: a fixed recipe per move, no setup):
@@ -14,9 +15,12 @@ module Moves {
     const ROLL = 3;    // wrist roller: rolls (all the way up and down) @ lb. Same next time.
     const HOLD = 4;    // hold for seconds (timer). Every hold full -> +5 s.
     const TEST = 5;    // weekly grip test (its own screen)
+    const CHAL = 7;    // a for-time challenge circuit (its own screen); its moves are listed in CH1
     const RAMP = 6;    // weighted, right side then left, same lb every set. Every set hit -> +1 rep.
 
     const SETS = 3;
+    const CH1 = [43, 44, 45, 46, 47];   // KB Challenge 1: 50-40-30-20-10, one kettlebell
+    const CH_ROUNDS = 2;
     const STEP_LB = 5;
     const HAND_CAP = 8;      // CoC 1.5 at 3x8 per hand = ready for the No. 2
     const HOLD_STEP = 5;
@@ -67,7 +71,13 @@ module Moves {
         ["Single Leg Box Dips", 4, REPS, 8, 0, false, "Reps each leg, hands on the box"],  // 38
         ["Pike Crawl + Taps", 4, REPS, 5, 0, false, "Feet on box, walk out, 4 taps, back"], // 39
         ["Incline Push-ups", 4, REPS, 15, 0, false, "Hands on the box, chest to the edge"], // 40
-        ["Burpee Box Jumps", 4, REPS, 10, 0, false, "Burpee, jump up, stand tall, step down"] // 41
+        ["Burpee Box Jumps", 4, REPS, 10, 0, false, "Burpee, jump up, stand tall, step down"], // 41
+        ["KB Challenge 1", 5, CHAL, 0, 25, false, "50-40-30-20-10, 2 rounds, beat round 1"], // 42
+        ["KB Sumo Squats", HIDDEN, HEAVY, 50, 25, false, "Wide stance, bell between the feet"],  // 43
+        ["Russian KB Swings", HIDDEN, HEAVY, 40, 25, false, "Hinge, snap the hips, bell to chest"], // 44
+        ["Goblet Reverse Lunges", HIDDEN, HEAVY, 30, 25, false, "Bell at the chest, step back"],   // 45
+        ["Alt KB Snatches", HIDDEN, HEAVY, 20, 25, false, "Swing to overhead, switch hands"],      // 46
+        ["Push-ups", HIDDEN, REPS, 10, 0, false, "Chest to the floor"]                           // 47
     ];
 
     function name(i as Number) as String { return (ALL[i] as Array)[0] as String; }
@@ -88,7 +98,7 @@ module Moves {
 
     function weighted(i as Number) as Boolean {
         var p = pattern(i);
-        return p == HEAVY || p == ROLL || p == RAMP;
+        return p == HEAVY || p == ROLL || p == RAMP || p == CHAL;
     }
 
     // Right then left: each set logs two entries.
@@ -161,6 +171,18 @@ module Moves {
         if (before <= 0) { return now.toString(); }
         var d = now - before;
         return now + " (" + (d >= 0 ? "+" : "") + d + ")";
+    }
+
+    // "6:12"
+    function clock(s as Number) as String {
+        return (s / 60) + ":" + (s % 60).format("%02d");
+    }
+
+    // "Beat round 1 by 0:14" / "0:10 slower than round 1"
+    function beat(r1 as Number, r2 as Number) as String {
+        if (r2 < r1) { return "Beat round 1 by " + clock(r1 - r2); }
+        if (r2 == r1) { return "Tied round 1"; }
+        return clock(r2 - r1) + " slower than round 1";
     }
 
     function testDue(lastDay as Number, today as Number) as Boolean {

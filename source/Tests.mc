@@ -8,8 +8,9 @@ function movesAreWellFormed(logger as Logger) as Boolean {
     var bad = 0;
     for (var i = 0; i < Moves.ALL.size(); i++) {
         var m = Moves.ALL[i] as Array;
-        var ok = m.size() == 7 && Moves.section(i) >= 0 && Moves.section(i) < Moves.SECTIONS.size();
-        if (Moves.pattern(i) != Moves.TEST) { ok = ok && Moves.startReps(i) >= 1; }
+        var ok = m.size() == 7 && ((Moves.section(i) >= 0 && Moves.section(i) < Moves.SECTIONS.size())
+            || Moves.section(i) == Moves.HIDDEN);
+        if (Moves.pattern(i) != Moves.TEST && Moves.pattern(i) != Moves.CHAL) { ok = ok && Moves.startReps(i) >= 1; }
         if (Moves.weighted(i)) { ok = ok && Moves.startLb(i) > 0; }
         if (!ok) { logger.debug("bad move " + i); bad += 1; }
     }
@@ -87,4 +88,14 @@ function plyoBoxSection(logger as Logger) as Boolean {
     var plyo = Moves.order(4, -1);
     return Moves.SECTIONS.size() == 5 && plyo.size() == 6 && plyo[0] == 36
         && Moves.entries(36) == 6 && Moves.weighted(37) && !Moves.weighted(41);
+}
+
+(:test)
+function kbChallengeIsTheCircuit(logger as Logger) as Boolean {
+    var reps = 0;
+    for (var k = 0; k < Moves.CH1.size(); k++) { reps += Moves.startReps(Moves.CH1[k]); }
+    var list = Moves.order(5, -1);
+    return reps == 150 && list.size() == 1 && list[0] == 42 && Moves.order(Moves.HIDDEN, -1).size() == 5
+        && Moves.clock(372).equals("6:12") && Moves.beat(372, 358).equals("Beat round 1 by 0:14")
+        && Moves.beat(358, 368).equals("0:10 slower than round 1");
 }

@@ -171,6 +171,12 @@ class SectionDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as WatchUi.MenuItem) as Void {
         var i = item.getId() as Number;
+        if (Moves.pattern(i) == Moves.CHAL) {
+            session().begin(i);
+            var c = new ChallengeView();
+            WatchUi.pushView(c, new ChallengeDelegate(c), WatchUi.SLIDE_LEFT);
+            return;
+        }
         if (Moves.pattern(i) == Moves.TEST) {
             var t = new TestView();
             WatchUi.pushView(t, new TestDelegate(t), WatchUi.SLIDE_LEFT);
