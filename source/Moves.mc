@@ -96,7 +96,8 @@ module Moves {
         ["Single Leg Deadlifts", HIDDEN, HEAVY, 40, 25, false, "20 sec each leg"],                // 58
         ["Alt Lateral Low Lunges", HIDDEN, HEAVY, 40, 25, false, "40 sec"],                       // 59
         ["American KB Swings", HIDDEN, HEAVY, 40, 25, false, "40 sec"],                           // 60
-        ["Single Leg Glute Bridges", HIDDEN, HEAVY, 40, 25, false, "20 sec each leg"]             // 61
+        ["Single Leg Glute Bridges", HIDDEN, HEAVY, 40, 25, false, "20 sec each leg"],            // 61
+        ["Wall Sit", 0, HOLD, 60, 0, false, "Thighs flat, back on the wall, START to begin"]      // 62 (user 12-31)
     ];
 
     function name(i as Number) as String { return (ALL[i] as Array)[0] as String; }
